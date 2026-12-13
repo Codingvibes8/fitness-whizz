@@ -1,7 +1,6 @@
 import Stripe from 'stripe';
 
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2024-12-18.acacia',
   typescript: true,
 });
 
@@ -17,7 +16,6 @@ export async function createCheckoutSession(params: {
   coachStripeAccountId?: string;
 }): Promise<Stripe.Checkout.Session> {
   const sessionParams: Stripe.Checkout.SessionCreateParams = {
-    payment_method_types: ['card'],
     line_items: [
       {
         price_data: {

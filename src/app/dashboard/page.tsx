@@ -87,7 +87,7 @@ export default function DashboardPage() {
   const { toast } = useToast();
   const [data, setData] = useState<CoachDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'overview' | 'services' | 'availability' | 'profile'>('overview');
+  const [activeTab, setActiveTab] = useState<string>('overview');
   
   // Profile form state
   const [profileForm, setProfileForm] = useState({
@@ -133,7 +133,7 @@ export default function DashboardPage() {
           }
           throw new Error('Failed to fetch dashboard data');
         }
-        const dashboardData = await res.json();
+        const dashboardData: CoachDashboardData = await res.json();
         setData(dashboardData);
         
         // Initialize form states

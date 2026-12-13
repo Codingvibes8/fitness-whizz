@@ -1,13 +1,26 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/components/ui/use-toast';
 
 export default function BookingSuccessPage() {
+  return (
+    <Suspense fallback={
+      <div className="max-w-md mx-auto min-h-screen flex flex-col bg-background items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary-container border-t-transparent"></div>
+        <p className="font-body-md text-on-surface-variant mt-4">Verifying your booking...</p>
+      </div>
+    }>
+      <BookingSuccessContent />
+    </Suspense>
+  );
+}
+
+function BookingSuccessContent() {
   const searchParams = useSearchParams();
   const { toast } = useToast();
   const [verified, setVerified] = useState(false);
@@ -24,11 +37,11 @@ export default function BookingSuccessPage() {
             setVerified(true);
             toast({ title: 'Booking Confirmed!', description: 'Your session has been booked successfully.', variant: 'success' });
           } else {
-            toast({ title: 'Payment Pending', description: 'Your payment is being processed. Check your email for confirmation.', variant: 'secondary' });
+            toast({ title: 'Payment Pending', description: 'Your payment is being processed. Check your email for confirmation.', variant: 'default' });
           }
         })
         .catch(() => {
-          toast({ title: 'Booking Submitted', description: 'Check your email for confirmation.', variant: 'secondary' });
+          toast({ title: 'Booking Submitted', description: 'Check your email for confirmation.', variant: 'default' });
         })
         .finally(() => setLoading(false));
     } else {

@@ -1,14 +1,14 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { db } from '@/db';
 import { users, coachProfiles, services } from '@/db/schema';
-import { eq, and, desc } from 'drizzle-orm';
+import { arrayContains, eq, and, desc } from 'drizzle-orm';
 
 export const metadata: Metadata = {
   title: 'Browse Coaches - FitnessWhizz',
@@ -28,11 +28,21 @@ const specialties = [
   'Nutrition',
 ];
 
-export default async function CoachesPage({
-  searchParams,
-}: {
+interface CoachesPageProps {
   searchParams: Promise<{ specialty?: string; search?: string }>;
-}) {
+}
+
+export default function CoachesPage({ searchParams }: CoachesPageProps) {
+  return (
+    <Suspense fallback={<main className="container-main pt-5"><Card className="p-6 text-center">Loading coaches...</Card></main>}>
+      <CoachesContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function CoachesContent({
+  searchParams,
+}: CoachesPageProps) {
   const { specialty, search } = await searchParams;
 
   const whereConditions = [
@@ -41,7 +51,7 @@ export default async function CoachesPage({
   ];
 
   if (specialty) {
-    whereConditions.push(eq(coachProfiles.specialties, specialty));
+    whereConditions.push(arrayContains(coachProfiles.specialties, [specialty]));
   }
 
   const coaches = await db.query.users.findMany({
@@ -96,42 +106,33 @@ export default async function CoachesPage({
         <section className="text-center py-8">
           <h1 className="font-display-lg-mobile md:font-display-lg text-on-surface mb-3">Find Your Coach</h1>
           <p className="font-body-lg text-on-surface-variant max-w-2xl mx-auto">
-            Browse certified fitness coaches by specialty, rating, and availability. Book in-person or virtual sessions.
+            Browse certified fitness coaches by specialty and availability. Book in-person or virtual sessions.
           </p>
         </section>
 
         {/* Search & Filters */}
         <Card className="p-4">
-          <div className="flex flex-col md:flex-row gap-4">
+          <form method="get" className="flex flex-col md:flex-row gap-4">
             <div className="flex-1">
               <Input
+                name="search"
                 placeholder="Search coaches by name, specialty..."
                 defaultValue={search || ''}
                 className="w-full"
-                onChange={(e) => {
-                  const url = new URL(window.location.href);
-                  if (e.target.value) url.searchParams.set('search', e.target.value);
-                  else url.searchParams.delete('search');
-                  window.location.href = url.toString();
-                }}
               />
             </div>
-            <Select value={specialty || ''} onValueChange={(value) => {
-              const url = new URL(window.location.href);
-              if (value) url.searchParams.set('specialty', value);
-              else url.searchParams.delete('specialty');
-              window.location.href = url.toString();
-            }}>
-              <SelectTrigger className="w-full md:w-[200px]">
-                <SelectValue placeholder="Filter by specialty" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">All Specialties</SelectItem>
+            <select
+              name="specialty"
+              defaultValue={specialty || ''}
+              className="h-12 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 text-body-md text-on-surface md:w-[200px]"
+            >
+                <option value="">All Specialties</option>
                 {specialties.map(s => (
-                  <SelectItem key={s} value={s}>{s}</SelectItem>
+                  <option key={s} value={s}>{s}</option>
                 ))}
-              </SelectContent            />
-          </div>
+            </select>
+            <Button type="submit" className="shrink-0">Search</Button>
+          </form>
         </Card>
 
         {/* Coaches Grid */}
@@ -155,11 +156,6 @@ export default async function CoachesPage({
                       <h3 className="font-headline-sm text-on-surface">{coach.name}</h3>
                       <p className="font-body-sm text-on-surface-variant mt-0.5">{coach.coachProfile?.headline}</p>
                       <div className="flex items-center justify-center sm:justify-start gap-3 mt-2">
-                        <Badge variant="primary" className="flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[14px]">star</span>
-                          <span className="font-label-lg tabular-nums">{coach.coachProfile?.rating || 4.9}</span>
-                          <span className="font-body-sm text-on-surface-variant">({coach.coachProfile?.reviews || 128} reviews)</span>
-                        </Badge>
                         <Badge variant="secondary">Verified</Badge>
                       </div>
                       <div className="flex flex-wrap justify-center sm:justify-start gap-2 mt-3">
@@ -191,8 +187,8 @@ export default async function CoachesPage({
                 {search || specialty ? 'Try adjusting your search or filter criteria.' : 'No coaches available at the moment.'}
               </p>
               {(search || specialty) && (
-                <Button variant="outline" onClick={() => window.location.href = '/coaches'}>
-                  Clear Filters
+                <Button variant="outline" asChild>
+                  <Link href="/coaches">Clear Filters</Link>
                 </Button>
               )}
             </Card>

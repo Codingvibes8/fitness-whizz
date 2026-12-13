@@ -1,6 +1,8 @@
 import { Metadata } from 'next';
+import { connection } from 'next/server';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -16,7 +18,7 @@ interface CoachPageProps {
 export async function generateMetadata({ params }: CoachPageProps): Promise<Metadata> {
   const { slug } = await params;
   const coach = await db.query.users.findFirst({
-    where: and(eq(users.id, 'placeholder'), eq(users.role, 'COACH')),
+    where: and(eq(users.role, 'COACH'), eq(coachProfiles.slug, slug)),
     with: { coachProfile: true },
   });
   
@@ -35,7 +37,25 @@ export async function generateMetadata({ params }: CoachPageProps): Promise<Meta
   };
 }
 
-export default async function CoachProfilePage({ params }: CoachPageProps) {
+export default function CoachProfilePage({ params }: CoachPageProps) {
+  return (
+    <>
+      <Suspense fallback={null}>
+        <DynamicConnection />
+      </Suspense>
+      <Suspense fallback={<main className="container-main pt-5"><Card className="p-6 text-center">Loading coach profile...</Card></main>}>
+        <CoachProfileContent params={params} />
+      </Suspense>
+    </>
+  );
+}
+
+async function DynamicConnection() {
+  await connection();
+  return null;
+}
+
+async function CoachProfileContent({ params }: CoachPageProps) {
   const { slug } = await params;
   
   const coach = await db.query.users.findFirst({
@@ -88,7 +108,7 @@ export default async function CoachProfilePage({ params }: CoachPageProps) {
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
             <div className="relative shrink-0 self-start">
               <Avatar className="h-20 w-20 sm:w-24 sm:h-24">
-                <AvatarImage src={coach.avatarUrl || coachProfile?.avatarUrl || ''} alt={coach.name} />
+                <AvatarImage src={coach.avatarUrl || coachProfile?.avatarUrl || ''} alt={coach.name || 'Coach'} />
                 <AvatarFallback>{coach.name?.split(' ').map(n => n[0]).join('') || 'C'}</AvatarFallback>
               </Avatar>
               {coachProfile?.isVerified && (
@@ -102,15 +122,12 @@ export default async function CoachProfilePage({ params }: CoachPageProps) {
                 <h1 className="font-headline-lg text-on-surface tracking-tight">{coach.name}</h1>
               </div>
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-1.5">
-                <Badge variant="primary" className="flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                  <span className="font-label-lg tabular-nums">{coachProfile?.rating || 4.9}</span>
-                  <span className="font-body-sm text-on-surface-variant">({coachProfile?.reviews || 128} reviews)</span>
-                </Badge>
-                <Badge variant="secondary" className="flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
-                  Verified Coach
-                </Badge>
+                {coachProfile?.isVerified && (
+                  <Badge variant="secondary" className="flex items-center gap-1">
+                    <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
+                    Verified Coach
+                  </Badge>
+                )}
               </div>
               <div className="flex flex-wrap justify-center sm:justify-start gap-2 mt-3">
                 {coachProfile?.specialties?.map((specialty) => (

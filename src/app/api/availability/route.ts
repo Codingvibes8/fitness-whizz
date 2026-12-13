@@ -1,11 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { connection, NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { availabilityRules, availabilityOverrides, bookings, services, users } from '@/db/schema';
 import { eq, and, gte, lte, ne } from 'drizzle-orm';
 import { format, parse, addMinutes, startOfDay, endOfDay, isWithinInterval } from 'date-fns';
-import { utcToZonedTime, zonedTimeToUtc, formatInTimeZone } from 'date-fns-tz';
+import { fromZonedTime, formatInTimeZone } from 'date-fns-tz';
 
 export async function GET(request: NextRequest) {
+  await connection();
   try {
     const searchParams = request.nextUrl.searchParams;
     const coachId = searchParams.get('coachId');
@@ -77,8 +78,8 @@ export async function GET(request: NextRequest) {
     }
 
     // Get existing bookings for this date
-    const dayStart = startOfDay(zonedTimeToUtc(date, coachTimezone));
-    const dayEnd = endOfDay(zonedTimeToUtc(date, coachTimezone));
+    const dayStart = startOfDay(fromZonedTime(date, coachTimezone));
+    const dayEnd = endOfDay(fromZonedTime(date, coachTimezone));
 
     const existingBookings = await db.query.bookings.findMany({
       where: and(
@@ -103,7 +104,7 @@ export async function GET(request: NextRequest) {
       const { hours, minutes } = parseTime(timeStr);
       const zonedDate = new Date(date);
       zonedDate.setHours(hours, minutes, 0, 0);
-      return zonedTimeToUtc(zonedDate, timezone);
+      return fromZonedTime(zonedDate, timezone);
     }
 
     function getTimeStringInTimezone(date: Date, timezone: string) {

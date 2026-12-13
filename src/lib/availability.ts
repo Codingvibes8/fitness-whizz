@@ -1,5 +1,5 @@
 import { format, parse, addMinutes, startOfDay, endOfDay, isWithinInterval } from 'date-fns';
-import { utcToZonedTime, zonedTimeToUtc, formatInTimeZone } from 'date-fns-tz';
+import { fromZonedTime, formatInTimeZone } from 'date-fns-tz';
 import { db } from '@/db';
 import { availabilityRules, availabilityOverrides, bookings, services } from '@/db/schema';
 import { eq, and, gte, lte, ne } from 'drizzle-orm';
@@ -26,7 +26,7 @@ function createDateInTimezone(date: Date, timeStr: string, timezone: string): Da
   const { hours, minutes } = parseTime(timeStr);
   const zonedDate = new Date(date);
   zonedDate.setHours(hours, minutes, 0, 0);
-  return zonedTimeToUtc(zonedDate, timezone);
+  return fromZonedTime(zonedDate, timezone);
 }
 
 function getTimeStringInTimezone(date: Date, timezone: string): string {
@@ -101,8 +101,8 @@ export async function getAvailableSlots(
   }
 
   // Get existing bookings for this date
-  const dayStart = startOfDay(zonedTimeToUtc(date, coachTimezone));
-  const dayEnd = endOfDay(zonedTimeToUtc(date, coachTimezone));
+  const dayStart = startOfDay(fromZonedTime(date, coachTimezone));
+  const dayEnd = endOfDay(fromZonedTime(date, coachTimezone));
 
   const existingBookings = await db.query.bookings.findMany({
     where: and(
@@ -220,8 +220,8 @@ export async function getWeeklyAvailability(
 
     if (activeRules.length > 0) {
       // Get bookings for this day
-      const dayStartUtc = startOfDay(zonedTimeToUtc(currentDate, coachTimezone));
-      const dayEndUtc = endOfDay(zonedTimeToUtc(currentDate, coachTimezone));
+      const dayStartUtc = startOfDay(fromZonedTime(currentDate, coachTimezone));
+      const dayEndUtc = endOfDay(fromZonedTime(currentDate, coachTimezone));
 
       const existingBookings = await db.query.bookings.findMany({
         where: and(

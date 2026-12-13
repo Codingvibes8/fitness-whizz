@@ -22,7 +22,7 @@ export async function PATCH(
     // Validate input
     const validation = serviceSchema.partial().safeParse(body);
     if (!validation.success) {
-      return NextResponse.json({ error: validation.error.errors[0].message }, { status: 400 });
+      return NextResponse.json({ error: validation.error.issues[0]?.message ?? validation.error.message }, { status: 400 });
     }
 
     // Verify ownership

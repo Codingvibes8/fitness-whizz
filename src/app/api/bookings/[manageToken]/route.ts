@@ -3,7 +3,7 @@ import { db } from '@/db';
 import { bookings, services, users, availabilityRules, availabilityOverrides } from '@/db/schema';
 import { eq, and, gte, lte, ne } from 'drizzle-orm';
 import { format, parse, addMinutes, startOfDay, endOfDay, isWithinInterval } from 'date-fns';
-import { utcToZonedTime, zonedTimeToUtc, formatInTimeZone } from 'date-fns-tz';
+import { fromZonedTime, formatInTimeZone } from 'date-fns-tz';
 import { sendBookingCancellationEmail, sendBookingConfirmationEmail } from '@/lib/email';
 import { bookingManagementSchema } from '@/lib/validations';
 
@@ -18,7 +18,7 @@ export async function PATCH(
     // Validate input
     const validation = bookingManagementSchema.safeParse({ ...body, manageToken });
     if (!validation.success) {
-      return NextResponse.json({ error: validation.error.errors[0].message }, { status: 400 });
+      return NextResponse.json({ error: validation.error.issues[0]?.message ?? validation.error.message }, { status: 400 });
     }
 
     const { action, newStartTimeUtc, cancellationReason } = validation.data;
@@ -29,7 +29,11 @@ export async function PATCH(
       with: {
         service: {
           with: {
-            coach: true,
+            coach: {
+              with: {
+                coachProfile: true,
+              },
+            },
           },
         },
       },
@@ -159,8 +163,8 @@ export async function PATCH(
       }
 
       // Check for conflicting bookings (excluding current booking)
-      const dayStart = startOfDay(zonedTimeToUtc(parse(dateStr, 'yyyy-MM-dd', new Date()), coachTimezone));
-      const dayEnd = endOfDay(zonedTimeToUtc(parse(dateStr, 'yyyy-MM-dd', new Date()), coachTimezone));
+      const dayStart = startOfDay(fromZonedTime(parse(dateStr, 'yyyy-MM-dd', new Date()), coachTimezone));
+      const dayEnd = endOfDay(fromZonedTime(parse(dateStr, 'yyyy-MM-dd', new Date()), coachTimezone));
 
       const existingBookings = await db.query.bookings.findMany({
         where: and(
@@ -239,7 +243,11 @@ export async function GET(
       with: {
         service: {
           with: {
-            coach: true,
+            coach: {
+              with: {
+                coachProfile: true,
+              },
+            },
           },
         },
       },

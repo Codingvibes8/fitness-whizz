@@ -161,7 +161,7 @@ body {
   letter-spacing: 0em;
 }
 
-.font-body-md {
+@utility font-body-md {
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 400;
@@ -177,7 +177,7 @@ body {
   letter-spacing: 0.01em;
 }
 
-.font-label-lg {
+@utility font-label-lg {
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
@@ -185,7 +185,7 @@ body {
   letter-spacing: 0.01em;
 }
 
-.font-label-md {
+@utility font-label-md {
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 600;
@@ -193,12 +193,32 @@ body {
   letter-spacing: 0.02em;
 }
 
-.font-label-sm {
+@utility font-label-sm {
   font-family: var(--font-body);
   font-size: 11px;
   font-weight: 600;
   line-height: 14px;
   letter-spacing: 0.04em;
+}
+
+@utility text-body-md {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@utility text-label-lg {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@utility text-label-md {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+@utility text-label-sm {
+  font-size: 11px;
+  line-height: 14px;
 }
 
 .tabular-nums {

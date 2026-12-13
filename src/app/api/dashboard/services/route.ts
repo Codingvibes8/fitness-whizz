@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     // Validate input
     const validation = serviceSchema.safeParse(body);
     if (!validation.success) {
-      return NextResponse.json({ error: validation.error.errors[0].message }, { status: 400 });
+      return NextResponse.json({ error: validation.error.issues[0]?.message ?? validation.error.message }, { status: 400 });
     }
 
     const { title, description, durationMins, priceCents, currency, bufferMins, locationType, address, videoLink, isActive } = validation.data;

@@ -144,7 +144,7 @@ export const coachProfilesRelations = relations(coachProfiles, ({ one }) => ({
   }),
 }));
 
-export const servicesRelations = relations(services, ({ one }) => ({
+export const servicesRelations = relations(services, ({ one, many }) => ({
   coach: one(users, {
     fields: [services.coachId],
     references: [users.id],

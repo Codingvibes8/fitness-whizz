@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { connection, NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { db } from '@/db';
 import { users, coachProfiles, services, bookings, availabilityRules, availabilityOverrides } from '@/db/schema';
@@ -6,6 +6,7 @@ import { eq, and, gte, lte, ne, desc, count, sum } from 'drizzle-orm';
 import { format, startOfWeek, endOfWeek, startOfDay, endOfDay } from 'date-fns';
 
 export async function GET(request: NextRequest) {
+  await connection();
   try {
     const { userId } = await auth();
     
@@ -76,7 +77,7 @@ export async function GET(request: NextRequest) {
     });
 
     // Calculate weekly revenue
-    const weeklyRevenueResult = await db.select({ total: sum(bookings.priceCents) })
+    const weeklyRevenueResult = await db.select({ total: sum(services.priceCents) })
       .from(bookings)
       .innerJoin(services, eq(bookings.serviceId, services.id))
       .where(and(
