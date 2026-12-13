@@ -2,15 +2,6 @@
 
 A modern, multi-tenant web application enabling independent fitness coaches and personal trainers to manage availability, accept online bookings, process session payments, and handle client cancellations/reschedules — all without manual back-and-forth.
 
-![FitnessWhizz Preview](https://api.unorouter.com/v1/media/AAAAAGsn9HlodHRwczovL2ltZy5zaGllbGRzLmlvL2JhZGdlL05leHQuanMtMTUtYmxhY2s_bG9nbz1uZXh0Lmpz.2JDPO6aBgzustXeIr8pxW7iW53GtxzHxApZa0vp-Hfc)
-![TypeScript](https://api.unorouter.com/v1/media/AAAAAGsn9HlodHRwczovL2ltZy5zaGllbGRzLmlvL2JhZGdlL1R5cGVTY3JpcHQtNS1ibHVlP2xvZ289dHlwZXNjcmlwdA.4wZseh8M8AWiHneivr3JIYrgx8SAI6tMH3Of5LqgIoc)
-![Tailwind CSS](https://api.unorouter.com/v1/media/AAAAAGsn9HlodHRwczovL2ltZy5zaGllbGRzLmlvL2JhZGdlL1RhaWx3aW5kLTMtMzhCMkFDP2xvZ289dGFpbHdpbmQtY3Nz.cnEK5w94a56qlioCRA2osn0KZ1ZtAi7Q3zaMkjb457g)
-![Drizzle ORM](https://api.unorouter.com/v1/media/AAAAAGsn9HlodHRwczovL2ltZy5zaGllbGRzLmlvL2JhZGdlL0RyaXp6bGUtT1JNLUM1Rjc0Rj9sb2dvPWRyaXp6bGU.riOWJLajfmfiMD3BOh0bvYIGAs3XhD7q01YP_TSWWUk)
-![PostgreSQL](https://api.unorouter.com/v1/media/AAAAAGsn9HlodHRwczovL2ltZy5zaGllbGRzLmlvL2JhZGdlL1Bvc3RncmVTUUwtTmVvbi00MTY5RTE_bG9nbz1wb3N0Z3Jlc3Fs.k9m3TZLFpSn9O1CT_rdPkE_cfBDzabkuEd55bur6mCE)
-![Clerk](https://api.unorouter.com/v1/media/AAAAAGsn9HlodHRwczovL2ltZy5zaGllbGRzLmlvL2JhZGdlL0F1dGgtQ2xlcmstNkM0N0ZGP2xvZ289Y2xlcms.fvBD9nAsGSM1j4d1lVB0PeF3V_mvE-SDzTYNljSmRPI)
-![Stripe](https://api.unorouter.com/v1/media/AAAAAGsn9HlodHRwczovL2ltZy5zaGllbGRzLmlvL2JhZGdlL1BheW1lbnRzLVN0cmlwZS02MzVCRkY_bG9nbz1zdHJpcGU.711YEhy7l11g34JmcQARSVoDAkBwfw8tlQzk28r5sZQ)
-![Resend](https://api.unorouter.com/v1/media/AAAAAGsn9HlodHRwczovL2ltZy5zaGllbGRzLmlvL2JhZGdlL0VtYWlsLVJlc2VuZC0wMDAwMDA_bG9nbz1yZXNlbmQ.Lu-cEPsVJ9NnQGW-u6hi3m_63FBiZAMIubq4bkK0bTk)
-
 ## 🎯 Overview
 
 FitnessWhizz connects clients with certified fitness coaches for personalized 1-on-1 training sessions. Coaches get a professional storefront and dashboard; clients get a seamless booking experience with calendar integration.
